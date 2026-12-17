@@ -1,0 +1,11 @@
+# 阶段 6：离线语音（CPU）
+# 安装后在 backend/speech 下放置 sherpa-onnx 中文 Paraformer 模型目录
+#
+# 版本锁定（2026-11-07 实测组合：Python 3.13.14 / Windows x64）：
+# - numpy 必须显式声明。它不只是 sherpa 的间接依赖：sounddevice 的回调缓冲与
+#   16 kHz 重采样都直接用它。漏装时「文件转写」照常工作，但麦克风永远打不开
+#   （表现为 "No module named 'numpy'"），见 docs/开发日志.md#numpy-gap-20261107。
+# - 升级任何一项都要重跑 backend.speech.test_capture，并重新自检打包产物。
+sherpa-onnx==2.0.1
+sounddevice==0.5.6
+numpy==2.3.4

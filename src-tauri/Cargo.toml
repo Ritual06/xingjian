@@ -1,0 +1,41 @@
+[package]
+name = "qwen-desktop-companion"
+version = "0.1.0"
+description = "Windows 本地 AI 桌面伙伴：桌宠 + 音乐控制 + 文件搜索"
+authors = ["Qwen Desktop Companion"]
+edition = "2021"
+# 只声明**实测过**的下界：源码用了 `Option::is_none_or`、`let-else` 等较新 API，
+# 旧的 1.77.2 从未验证过（Q10）。当前机器是 cargo 1.99.1 + edition 2021，
+# 改成 1.77.2 之外的伪精确承诺没有意义；真要下调必须先在对应工具链跑通 A04。
+rust-version = "1.99"
+
+[lib]
+name = "qwen_desktop_companion_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio = { version = "1", features = ["time", "rt"] }
+log = "0.4"
+env_logger = "0.11"
+uuid = { version = "1", features = ["v4"] }
+url = "2"
+encoding_rs = "0.8"
+image = { version = "0.25", default-features = false, features = ["png"] }
+thiserror = "2"
+pollster = "0.4"
+
+[features]
+# 由 tauri-build 在打包时使用；开发时无需手动指定
+custom-protocol = ["tauri/custom-protocol"]
+
+[target.'cfg(windows)'.dependencies]
+windows-future = "0.3"
+windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media_Control", "Win32_Media_Audio_Endpoints", "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Threading", "Win32_System_JobObjects", "Win32_Security", "Win32_System_Registry", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_System_SystemInformation", "Win32_System_Com_StructuredStorage"] }

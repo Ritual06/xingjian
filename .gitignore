@@ -1,0 +1,51 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+src-tauri/target/
+src-tauri/gen/
+
+# 本地配置与凭据（方案 8.3：任何 token / cookie 不得入库）
+.env
+.env.*
+!.env.example
+credentials/
+*.pem
+*.key
+
+# 日志与临时产物
+*.log
+# 例外：验收证据里的日志必须入库，否则结论无法复核（凭据仍不得写入）
+!docs/evidence/**/*.log
+.shots/
+coverage/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 模型与缓存（体积大，不入库）
+models/
+*.gguf
+*.onnx
+*.moc3
+*.model3.json
+/assets/live2d/local/
+
+# 编辑器
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+
+# 语音 POC 的隔离环境与模型（模型不入库，来源与哈希见 docs/evidence）
+.venv-speech/
+.models/
+
+# Speech sidecar 打包产物（由 scripts/build_speech_sidecar.py 生成，不入库）
+src-tauri/resources/speech-sidecar/
+# PyInstaller 工作目录与替换下来的旧产物（构建中间物，不入库）
+build/
+src-tauri/resources/llama/

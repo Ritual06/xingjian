@@ -1,0 +1,385 @@
+/*
+ * 云笺 · 星图信笺册
+ * 舞台（对话框、星盘抽屉）与信笺本共用一套珐琅面板语汇：深靛底、黄铜金线、象牙旧纸、朱砂与墨绿火漆。
+ * 色与字只在这里定义；组件只引用变量，不写裸色值（少量装饰阴影与舞台独有的色除外）。
+ * 素材在 public/assets/stage/：panel-frame（九宫格边框）、panel-crown、paper、medallion、seal-*、ticket-*。
+ */
+
+/* 随包字体（工作计划 15.7.2g 方案 A）。授权文本与字体同目录：public/fonts/OFL-*.txt */
+@font-face {
+  font-family: "Yunjian Serif";
+  src: url("/fonts/noto-serif-sc.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yunjian Display";
+  src: url("/fonts/bodoni-moda-italic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yunjian Mono";
+  src: url("/fonts/plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yunjian Mono";
+  src: url("/fonts/plex-mono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 夜与靛：窗体底色、珐琅 */
+  --night: #0d0f1f;
+  --indigo: #1c2046;
+
+  /* 象牙：深底上的字与线 */
+  --ivory: #f1e8d4;
+  --ivory-2: #e5d8bb;
+  --ivory-dim: rgba(241, 232, 212, 0.62);
+
+  /* 黄铜金：线、钮、强调 */
+  --gold: #c9a463;
+  --gold-hi: #ead39b;
+
+  /* 朱 / 墨绿 / 薰衣草：火漆与状态；薰衣草只用于「在听」 */
+  --rust: #a5392c;
+  --rust-soft: #e58a7a;
+  --sage: #5f7d6a;
+  --lav: #a79ae0;
+
+  /* 墨：纸面上的字 */
+  --ink: #221d2b;
+  --ink-2: #5a5163;
+
+  /* 字体：正文与标题用宋体；西文展示用斜体 Bodoni；标签、时间、编号用等宽。
+     首位都是随包字体（public/fonts，OFL，scripts/build_fonts.py 裁剪），换机观感一致；
+     随包子集里没有的字逐字回退到本机 Noto Serif SC / 宋体，不出方框。 */
+  --f-serif: "Yunjian Serif", "Noto Serif SC", "STSong", serif;
+  --f-display: "Yunjian Display", "Bodoni MT", "Didot", serif;
+  --f-mono: "Yunjian Mono", "Consolas", "Courier New", monospace;
+
+  /* 旧纸底纹：本地生成的位图 */
+  --paper: url("/assets/stage/paper.webp");
+
+  /* 动效 */
+  --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --t-fast: 160ms;
+  --t: 280ms;
+
+  /* 字号阶梯：组件里只许用这五档（+ 星座名装饰档），不写裸 px。见工作计划 15.7.2(a)
+     0 等宽小签/时间/路径 · 1 控件/次要说明 · 2 列表/次要正文 · 3 回复正文/输入框/分区标题 · 4 大标题 */
+  --fs-0: 11px;
+  --fs-1: 12px;
+  --fs-2: 13.5px;
+  --fs-3: 16px;
+  --fs-4: 18px;
+  --fs-deco: 9px;
+
+  /* 舞台页面沿用的基础字号与色（不改，舞台里没写字号的元素靠它们继承） */
+  --font-ui: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --fs-sm: var(--fs-1);
+  --fs-md: var(--fs-2);
+  --moon: #c7d0ff;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  /* 舞台继承的正文色，保持不变 */
+  color: #f6efe0;
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* 避免段落末行只剩一个字或标点（15.7.2e 禁止孤字）；不支持的内核会忽略 */
+  text-wrap: pretty;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  outline: none;
+  user-select: text;
+}
+
+::selection {
+  background: rgba(174, 188, 255, 0.35);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--moon);
+  outline-offset: 2px;
+}
+
+/* 信笺本里的焦点：金色 1px 外描 */
+.letters :focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ---------- 点击星芒（services/sparkle.ts 注入，所有窗口共用） ---------- */
+.lux-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.lux-burst i {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff1cf;
+  box-shadow: 0 0 6px #e6c483;
+  animation: lux-spark 620ms var(--ease-lux) forwards;
+}
+
+.lux-burst b {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 222, 168, 0.8);
+  animation: lux-ring 560ms var(--ease-lux) forwards;
+}
+
+@keyframes lux-spark {
+  from {
+    transform: rotate(var(--a)) translateX(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(var(--d)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes lux-ring {
+  from {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* 舞台里没写字号的等宽小字沿用这一条 */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 164, 99, 0.6) transparent;
+}
+
+.scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+  background: rgba(201, 164, 99, 0.5);
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 信笺本共用部件 ---------- */
+
+/* 线性小钮：悬停变金高光 */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--ivory-dim);
+  transition: color var(--t-fast) var(--ease);
+}
+
+.icon-btn:hover,
+.icon-btn.on {
+  color: var(--gold-hi);
+}
+
+/* 斜切小签 */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 16px;
+  font: var(--fs-1) var(--f-serif);
+  letter-spacing: 0.04em;
+  color: var(--ivory);
+  background: rgba(241, 232, 212, 0.1);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  white-space: nowrap;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.pill:hover:not(:disabled) {
+  color: var(--night);
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+}
+
+.pill:disabled {
+  opacity: 0.45;
+}
+
+/* 底线式输入框 */
+.field {
+  width: 100%;
+  padding: 6px 4px;
+  font: var(--fs-2) var(--f-serif);
+  color: var(--ivory);
+  border-bottom: 1px solid rgba(241, 232, 212, 0.3);
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.field:focus {
+  border-bottom-color: var(--gold);
+}
+
+.field::placeholder {
+  color: var(--ivory-dim);
+}
+
+/* 菱形状态点 */
+.dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  transform: rotate(45deg);
+  background: var(--ivory-dim);
+}
+
+.dot.ok {
+  background: var(--sage);
+}
+
+.dot.warn {
+  background: var(--gold-hi);
+}
+
+.dot.err {
+  background: var(--rust-soft);
+}
+
+/* ---------- 通用过渡 ---------- */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--t) var(--ease);
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.rise-enter-active {
+  transition: opacity var(--t) var(--ease), transform 520ms var(--spring);
+}
+
+.rise-leave-active {
+  transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.rise-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.rise-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* 减少动态效果：系统偏好或设置开关（html.calm）——不得有持续动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
