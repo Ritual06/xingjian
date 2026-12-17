@@ -105,3 +105,10 @@ qwen-desktop-companion/
 - [工具链搭建记录](docs/技术手册.md#toolchain)
 - [显存实测](docs/开发日志.md#performance)
 
+## 维护状态
+
+这是作者的个人项目，已做出可用版本，但**不承诺后续维护**：Issue 与 Pull Request 可能不会得到回应，接口和界面也不保证向后兼容。
+
+- 语音：仓库不含语音模型与语音包，需要的人自行准备 sherpa-onnx 模型或 GPT-SoVITS 服务（见 `backend/voice/README.md`）。
+- 本地模型：不随仓库分发，请在设置里指定自己的 GGUF 路径，或接入自己的 LM Studio 服务。
+- 立绘与美术素材来源见 [ASSETS.md](ASSETS.md)，代码许可见 [LICENSE](LICENSE)（MIT）。
